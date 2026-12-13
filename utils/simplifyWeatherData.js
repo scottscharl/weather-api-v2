@@ -1,3 +1,8 @@
+// OpenWeather gives alert times as Unix seconds (UTC) and the location's
+// IANA zone (e.g. "America/Detroit") as `timezone`.
+function formatAlertTime(unixSeconds, timeZone) {
+  return new Date(unixSeconds * 1000).toLocaleString("en-US", { timeZone });
+}
 
 function simplifyWeatherData(weatherData) {
   // Extract essential and additional data from the input
@@ -32,8 +37,9 @@ function simplifyWeatherData(weatherData) {
       ? weatherData.data.alerts.map((alert) => ({
           event: alert.event,
           description: alert.description,
-          start: new Date(alert.start * 1000).toLocaleString(),
-          end: new Date(alert.end * 1000).toLocaleString(),
+          // Format in the forecast location's zone, not the server's (UTC in Docker).
+          start: formatAlertTime(alert.start, weatherData.data.timezone),
+          end: formatAlertTime(alert.end, weatherData.data.timezone),
         }))
       : [],
   };
